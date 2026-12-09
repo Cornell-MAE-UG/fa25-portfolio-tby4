@@ -44,6 +44,20 @@ Combining the stress and deflection equations gives **δ = 2σL² / (3Eh)**. At 
 
 The baseline is an M42 tool steel bar: L = 16 in, h = 0.45 in, b = 0.50 in.
 
+### FEM setup
+
+I imported the course's baseline CAD model (the bar plus the 0.375 in square drive) into Ansys Mechanical and ran a static structural analysis:
+
+- **Material:** M42 steel, linear elastic, E = 32 × 10⁶ psi, ν = 0.29.
+- **Boundary condition:** fixed support on the faces of the upper 0.4 in of the drive, matching the handout's clamped assumption.
+- **Load:** a 37.5 lbf lateral force on the end face of the bar, 16 in from the drive axis (37.5 lbf × 16 in = 600 in-lbf).
+- **Mesh:** tetrahedral elements with a 0.05 in element size. The drive and bar bodies are joined with bonded contacts (the Ansys default).
+
+<figure>
+  <img src="{{ '/assets/images/wrench-baseline_bcs.png' | relative_url }}" alt="Ansys model of the baseline bar with the fixed support on the drive (A) and the 37.5 lbf force on the far end of the bar (B)" style="width:100%;">
+  <figcaption><b>Figure 1:</b> Baseline loads and boundary conditions. A: fixed support on the upper 0.4 in of the drive. B: 37.5 lbf lateral force on the end of the bar.</figcaption>
+</figure>
+
 ### Results
 
 | | Hand calculation | Ansys FEM |
@@ -58,17 +72,17 @@ The baseline fails both the deflection requirement and the crack growth requirem
 
 <figure>
   <img src="{{ '/assets/images/wrench-baseline_deflection.png' | relative_url }}" alt="Ansys directional deformation of the baseline bar, largest at the loaded end" style="width:100%;">
-  <figcaption><b>Figure 1:</b> Baseline: deflection in the load direction. The load point moves 0.461 in.</figcaption>
+  <figcaption><b>Figure 2:</b> Baseline: deflection in the load direction. The load point moves 0.461 in.</figcaption>
 </figure>
 
 <figure>
   <img src="{{ '/assets/images/wrench-baseline_stress.png' | relative_url }}" alt="Ansys maximum principal stress of the baseline bar, with the peak at the drive" style="width:100%;">
-  <figcaption><b>Figure 2:</b> Baseline: maximum principal stress. The 133.8 ksi maximum sits on the drive, where the clamped region ends.</figcaption>
+  <figcaption><b>Figure 3:</b> Baseline: maximum principal stress. The 133.8 ksi maximum sits on the drive, where the clamped region ends.</figcaption>
 </figure>
 
 <figure>
   <img src="{{ '/assets/images/wrench-baseline_probe.png' | relative_url }}" alt="Side view of the baseline stress with a probe reading 31,854 psi on the handle near the drive" style="width:100%;">
-  <figcaption><b>Figure 3:</b> Baseline: a probe on the handle, 1.67 in from the drive, reads 31,854 psi. Beam theory gives 31,850 psi at that spot.</figcaption>
+  <figcaption><b>Figure 4:</b> Baseline: a probe on the handle, 1.67 in from the drive, reads 31,854 psi. Beam theory gives 31,850 psi at that spot.</figcaption>
 </figure>
 
 ### Questions
@@ -93,7 +107,7 @@ I then swept the handle width and thickness at L = 18 in. The blue region of the
 
 <figure>
   <img src="{{ '/assets/images/wrench-design_map.png' | relative_url }}" alt="Feasibility map of handle width h versus thickness b, showing the sizes that meet every requirement" style="width:75%;">
-  <figcaption><b>Figure 4:</b> Feasible handle sizes at L = 18 in for PH 13-8Mo H1000. The design uses h = 0.34 in, b = 0.50 in.</figcaption>
+  <figcaption><b>Figure 5:</b> Feasible handle sizes at L = 18 in for PH 13-8Mo H1000. The design uses h = 0.34 in, b = 0.50 in.</figcaption>
 </figure>
 
 I chose **L = 18 in, h = 0.34 in, b = 0.50 in**. That gives 1.36 in of deflection while keeping the fatigue safety factor at 1.72, a margin over the required 1.5.
@@ -112,7 +126,7 @@ I built the wrench as a single solid (CAD file: [torque_wrench.step]({{ '/assets
 
 <figure>
   <img src="{{ '/assets/images/wrench-dimensions.png' | relative_url }}" alt="Dimensioned drawing of the torque wrench: front, side, head and grip views with all key dimensions" style="width:100%;">
-  <figcaption><b>Figure 5:</b> Key dimensions, in inches.</figcaption>
+  <figcaption><b>Figure 6:</b> Key dimensions, in inches.</figcaption>
 </figure>
 
 ### Material
@@ -133,7 +147,7 @@ I built the wrench as a single solid (CAD file: [torque_wrench.step]({{ '/assets
 
 <figure>
   <img src="{{ '/assets/images/wrench-design_bcs.png' | relative_url }}" alt="Ansys model of the wrench with the fixed support on the drive (A) and the 33.333 lbf force on the grip (B)" style="width:100%;">
-  <figcaption><b>Figure 6:</b> A: fixed support on the upper 0.4 in of the drive (its four sides and top, 0.74 in²). B: 33.333 lbf on the side face of the grip, 1.25 in², centered 18 in from the drive axis. 33.333 lbf × 18 in = 600 in-lbf.</figcaption>
+  <figcaption><b>Figure 7:</b> A: fixed support on the upper 0.4 in of the drive (its four sides and top, 0.74 in²). B: 33.333 lbf on the side face of the grip, 1.25 in², centered 18 in from the drive axis. 33.333 lbf × 18 in = 600 in-lbf.</figcaption>
 </figure>
 
 The model uses PH 13-8Mo elastic properties (E = 29 × 10⁶ psi, ν = 0.285), a static structural analysis, and a tetrahedral mesh with a 0.05 in element size.
@@ -142,17 +156,17 @@ The model uses PH 13-8Mo elastic properties (E = 29 × 10⁶ psi, ν = 0.285), a
 
 <figure>
   <img src="{{ '/assets/images/wrench-design_stress_handle.png' | relative_url }}" alt="Side view of the maximum principal stress: highest in the handle near the head, falling toward the grip" style="width:100%;">
-  <figcaption><b>Figure 7:</b> Maximum principal stress on the tension side of the handle. It falls off linearly from the head to the grip, as beam theory predicts. A probe 1.94 in from the drive reads 55,575 psi; beam theory gives 55,570 psi.</figcaption>
+  <figcaption><b>Figure 8:</b> Maximum principal stress on the tension side of the handle. It falls off linearly from the head to the grip, as beam theory predicts. A probe 1.94 in from the drive reads 55,575 psi; beam theory gives 55,570 psi.</figcaption>
 </figure>
 
 <figure>
   <img src="{{ '/assets/images/wrench-design_stress_peak.png' | relative_url }}" alt="Close up of the drive and head showing the stress peak where the clamp ends and probes below it" style="width:100%;">
-  <figcaption><b>Figure 8:</b> Close up of the drive and head. The 75.9 ksi maximum sits on the line where the clamp ends. Just below it, the drive reads 35–38 ksi. The highest stress in the handle is 61,160 psi, where the head blend meets the handle.</figcaption>
+  <figcaption><b>Figure 9:</b> Close up of the drive and head. The 75.9 ksi maximum sits on the line where the clamp ends. Just below it, the drive reads 35–38 ksi. The highest stress in the handle is 61,160 psi, where the head blend meets the handle.</figcaption>
 </figure>
 
 <figure>
   <img src="{{ '/assets/images/wrench-design_deflection.png' | relative_url }}" alt="Ansys deflection of the wrench in the load direction, with a probe reading 1.2785 in at the load point" style="width:100%;">
-  <figcaption><b>Figure 9:</b> Deflection in the load direction. At the load point (18 in from the drive) it is 1.28 in.</figcaption>
+  <figcaption><b>Figure 10:</b> Deflection in the load direction. At the load point (18 in from the drive) it is 1.28 in.</figcaption>
 </figure>
 
 ### FEM results summary
