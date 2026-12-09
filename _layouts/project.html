@@ -2,37 +2,51 @@
 layout: default
 ---
 
-<article class="project">
+<div class="wrap">
+  <article class="project-page">
 
-  <a href="{{ "/projects/" | relative_url }}" class="back-arrow">
-    <i class="bi bi-arrow-left-circle-fill"></i> Back to Projects
-  </a>
+    <div class="project-main">
+      {% if page.image %}
+        <img class="project-hero" src="{{ page.image | relative_url }}" alt="{{ page.imagealt | default: page.title }}">
+      {% endif %}
 
-  <header class="project-header">
-    {% if page.image %}
-      <img src="{{ page.image | relative_url }}" alt="{{ page.imagealt | default: page.title }}" class="project-hero" />
-    {% endif %}
-
-    <h1>{{ page.title }}</h1>
-
-    {% if page.description %}
-      <p class="project-description">{{ page.description }}</p>
-    {% endif %}
-
-    {% if page.technologies %}
-      <div class="project-tech">
-        <span class="tech-label">Technologies</span>
-        <span>{{ page.technologies | join: ", " }}</span>
+      <div class="prose">
+        {{ content }}
       </div>
+    </div>
+
+    <aside class="project-aside">
+      <div class="aside-card">
+        <a class="arrow-link back" href="{{ "/projects/" | relative_url }}">View all <span class="arr">←</span></a>
+        <h1>{{ page.title }}</h1>
+        {% if page.description %}
+          <p>{{ page.description }}</p>
+        {% endif %}
+        {% if page.technologies %}
+          <dl class="meta">
+            <div>
+              <dt>Tools</dt>
+              <dd>{{ page.technologies | join: ", " }}</dd>
+            </div>
+          </dl>
+        {% endif %}
+      </div>
+    </aside>
+
+  </article>
+
+  <nav class="project-pager" aria-label="More projects">
+    {% if page.previous %}
+      <a href="{{ page.previous.url | relative_url }}">
+        <span class="mono">← Previous</span>
+        <span class="pager-title">{{ page.previous.title }}</span>
+      </a>
     {% endif %}
-  </header>
-
-  <div class="project-content">
-    {{ content }}
-  </div>
-
-  <a href="{{ "/projects/" | relative_url }}" class="back-arrow back-arrow-bottom">
-    <i class="bi bi-arrow-left-circle-fill"></i> Back to Projects
-  </a>
-
-</article>
+    {% if page.next %}
+      <a class="pager-next" href="{{ page.next.url | relative_url }}">
+        <span class="mono">Next →</span>
+        <span class="pager-title">{{ page.next.title }}</span>
+      </a>
+    {% endif %}
+  </nav>
+</div>

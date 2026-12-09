@@ -1,13 +1,13 @@
 ---
-layout: default
-title: Tyler Yao - Curriculum Vitae
+layout: page
+title: CV
+label: (CV)
+kicker: Education · Experience · Skills
+heading: Curriculum Vitae
+pdf: /assets/CV.pdf
+body_class: prose cv
 permalink: /cv/
 ---
-## Curriculum Vitae
-
-[Download my CV]({{ "/assets/CV.pdf" | relative_url }}) in PDF format.
-
-
 **Email:** [Tby4@cornell.edu](mailto:Tby4@cornell.edu) | **Phone:** 509-460-9185 | **Location:** Richland, WA
 
 ---

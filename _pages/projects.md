@@ -1,18 +1,11 @@
 ---
-layout: default
-title: Tyler Yao - Portfolio
+layout: page
+title: Projects
+label: (001)
+kicker: All Work
+heading: Projects
+intro: Design, analysis and build projects from my mechanical engineering coursework and on my own.
 permalink: /projects/
 ---
 
-<div class="gallery-container">
-<div class="project-gallery">
-    {% for project in site.projects %}
-      <div class="gallery-item">
-        <a href="{{ project.url | relative_url }}">
-          <img src="{{ project.image | relative_url }}" alt="{{ project.title }}" />
-          <p>{{ project.title}}</p>
-        </a>
-      </div>
-    {% endfor %}
-</div>
-</div>
+{% include project-grid.html %}
