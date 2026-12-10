@@ -365,7 +365,7 @@ def wrench():
     text(ax, 118, 17.5, "0", size=16)
     text(ax, 166, 17.5, "62.3 ksi", size=16, ha="right")
 
-    frame(ax, 7, "TORQUE WRENCH · PH 13-8Mo H1000")
+    frame(ax, 9, "TORQUE WRENCH · PH 13-8Mo H1000")
     save(fig, "torque-wrench")
 
 
@@ -883,6 +883,258 @@ def separator():
     save(fig, "lanternfly-separator")
 
 
+# ----------------------------------------------------------------- 08 robotic arm
+
+def robot_arm():
+    accent = "#6dffa8"
+    red = "#ff5a4f"
+    fig, ax = canvas("#0b3a24", at=(0.4, 0.55), radius=0.85, strength=0.85)
+    ty = 22.0                       # table top
+    S = np.array([50.0, 38.0])      # shoulder joint
+    L1, L2, L3 = 30.0, 28.0, 11.0   # upper arm, forearm, wrist to grip center
+
+    def ik(tip):
+        """Planar elbow-up inverse kinematics with the gripper pointing down."""
+        Wr = np.asarray(tip, float) + [0, L3]
+        d = Wr - S
+        r = np.hypot(*d)
+        c2 = np.clip((r ** 2 - L1 ** 2 - L2 ** 2) / (2 * L1 * L2), -1, 1)
+        best = None
+        for q2 in (np.arccos(c2), -np.arccos(c2)):
+            q1 = np.arctan2(d[1], d[0]) - np.arctan2(L2 * np.sin(q2), L1 + L2 * np.cos(q2))
+            E = S + L1 * np.array([np.cos(q1), np.sin(q1)])
+            if best is None or E[1] > best[0][1]:
+                best = (E, Wr)
+        return best
+
+    def ball(c, r, z=12):
+        ax.add_patch(Circle(c, r, fc=red, ec="#3a0d0a", lw=1, zorder=z))
+        ax.add_patch(Ellipse((c[0] - r * 0.35, c[1] + r * 0.35), r * 0.8, r * 0.5, angle=30,
+                             fc="white", alpha=0.35, ec="none", zorder=z + 0.1))
+
+    # path of the carried sphere: lift, carry, set down
+    def bez(p0, p1, p2, p3, t):
+        t = t[:, None]
+        return (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3
+
+    r9 = 2.1
+    start, end = np.array([28.0, ty + r9]), np.array([100.0, ty + r9])
+    up, over = np.array([28.0, 46.0]), np.array([100.0, 46.0])
+    curve = bez(up, np.array([28.0, 64.0]), np.array([100.0, 64.0]), over, np.linspace(0, 1, 120))
+    path = np.r_[np.linspace(start, up, 30), curve, np.linspace(over, end + [0, 2.5], 30)]
+    glow(ax, path[:, 0], path[:, 1], accent, lw=1.8, z=4, alpha=0.85, ls=(0, (2, 2.2)))
+    arrow(ax, tuple(end + [0, 6]), tuple(end + [0, 2.6]), color=accent, lw=1.8, size=18, z=5)
+
+    # overhead camera and its field of view
+    cam = np.array([67.0, 99.0])
+    ax.add_patch(Polygon([cam, (10, ty), (124, ty)], closed=True, fc=accent, alpha=0.03, ec="none", zorder=1))
+    for x in (10, 124):
+        line(ax, [cam[0], x], [cam[1], ty], color=accent, lw=1.1, alpha=0.35, ls=(0, (4, 4)), z=2)
+    ax.add_patch(FancyBboxPatch((61, 100), 12, 5.5, boxstyle="round,pad=0,rounding_size=1",
+                                fc=DARK, ec=INK, lw=1.8, zorder=9))
+    ax.add_patch(Polygon([(64.6, 100), (69.4, 100), (68.4, 98.2), (65.6, 98.2)], closed=True,
+                         fc=DARK, ec=INK, lw=1.4, zorder=9))
+    ax.add_patch(Circle((67, 102.75), 1.5, fc=accent, ec="none", alpha=0.9, zorder=10))
+    text(ax, 76, 102.75, "RGB CAMERA", size=16)
+
+    # table and sorting tray
+    ax.add_patch(Rectangle((8, ty - 3), 118, 3, fc="#14201a", ec=INK, lw=1.8, zorder=5))
+    for i, x0 in enumerate((82, 94, 106)):
+        line(ax, [x0, x0, x0 + 12, x0 + 12], [ty + 6.5, ty, ty, ty + 6.5], color=INK, lw=2, z=6)
+        text(ax, x0 + 6, ty - 6.5, f"{8 + i} mm", size=15, ha="center")
+    ball((88, ty + 1.9), 1.9)
+    # detected sphere waiting at the source
+    src, r10 = np.array([18.0, ty + 2.35]), 2.35
+    ball(src, r10)
+    bx, by, bw = src[0] - 4.2, src[1] - 4.2, 8.4
+    for cx_, cy_, sx, sy in ((bx, by, 1, 1), (bx + bw, by, -1, 1), (bx, by + bw, 1, -1), (bx + bw, by + bw, -1, -1)):
+        line(ax, [cx_, cx_ + 1.8 * sx], [cy_, cy_], color=accent, lw=1.8, z=13)
+        line(ax, [cx_, cx_], [cy_, cy_ + 1.8 * sy], color=accent, lw=1.8, z=13)
+    text(ax, src[0], by + bw + 3, "10 mm", size=15, color=accent, ha="center")
+
+    # ghost poses along the path
+    for t in (0.0, 0.16, 0.36, 0.72, 0.86, 1.0):
+        tip = path[int(t * (len(path) - 1))]
+        E, Wr = ik(tip)
+        line(ax, [S[0], E[0], Wr[0], tip[0]], [S[1], E[1], Wr[1], tip[1] + 3], color=INK, lw=2.2,
+             alpha=0.13, z=3)
+
+    # base, turntable yaw and shoulder bracket
+    ax.add_patch(Polygon([(40, ty), (60, ty), (57, ty + 5), (43, ty + 5)], closed=True, fc=DARK, ec=INK,
+                         lw=2, zorder=7))
+    ax.add_patch(Rectangle((46.4, ty + 5), 7.2, S[1] - ty - 5, fc="#1c2a24", ec=INK, lw=2, zorder=7))
+    th = np.linspace(np.radians(200), np.radians(340), 50)
+    line(ax, 50 + 11 * np.cos(th), ty + 3 + 2.6 * np.sin(th), color=accent, lw=1.6, z=8)
+    arrow(ax, (50 + 11 * np.cos(th[-3]), ty + 3 + 2.6 * np.sin(th[-3])),
+          (50 + 11 * np.cos(th[-1]) + 0.4, ty + 3 + 2.6 * np.sin(th[-1]) + 0.3), color=accent, lw=1.6, size=14)
+    text(ax, 63, ty + 2, "θ1", size=18, color=accent)
+
+    # the arm itself, carrying the 9 mm sphere
+    tip = curve[60]
+    E, Wr = ik(tip)
+    for p, q, w in ((S, E, 4.2), (E, Wr, 3.4)):
+        line(ax, [p[0], q[0]], [p[1], q[1]], color=INK, lw=w * 7.2 + 4, z=8)
+        line(ax, [p[0], q[0]], [p[1], q[1]], color="#1c2a24", lw=w * 7.2, z=8.1)
+    g = tip + [0, 4.2]
+    line(ax, [Wr[0], g[0]], [Wr[1], g[1]], color=INK, lw=9, z=8)
+    line(ax, [g[0] - 4.2, g[0] + 4.2], [g[1], g[1]], color=INK, lw=6, z=8.2)
+    for sx in (-1, 1):
+        fx = tip[0] + sx * (r9 + 1.2)
+        line(ax, [fx, fx], [g[1], tip[1] - 1.8], color=INK, lw=5, z=8.2)
+        ax.add_patch(Rectangle((fx - (0.9 if sx > 0 else -0.3) - 0.3, tip[1] - 1.8), 1.2, 3.6,
+                               fc=accent, ec="none", zorder=9))
+    ball(tip, r9, z=9.5)
+    for P, r in ((S, 3.2), (E, 2.6), (Wr, 2.1)):
+        ax.add_patch(Circle(P, r, fc=DARK, ec=INK, lw=2.2, zorder=10))
+        ax.add_patch(Circle(P, r * 0.35, fc=accent, ec="none", zorder=10.1))
+    q1 = np.arctan2(*(E - S)[::-1])
+    a = np.linspace(0, q1, 40)
+    line(ax, S[0] + 8 * np.cos(a), S[1] + 8 * np.sin(a), color=accent, lw=1.4, alpha=0.8, z=9, ls=(0, (2, 2)))
+    text(ax, S[0] + 9.5, S[1] + 3, "θ2", size=18, color=accent)
+    text(ax, E[0] - 4, E[1] + 4.5, "θ3", size=18, color=accent, ha="center")
+    text(ax, Wr[0] + 4, Wr[1] + 1, "θ4", size=18, color=accent)
+
+    # overhead camera view inset
+    ix, iy, iw, ih = 132, 66, 38, 30
+    ax.add_patch(Rectangle((ix, iy), iw, ih, fc="#06110b", ec=INK, lw=1.4, zorder=8))
+    text(ax, ix, iy + ih + 3.5, "OVERHEAD VIEW", size=15)
+    rng = np.random.default_rng(3)
+    for mx, my in ((ix + 1.5, iy + 1.5), (ix + iw - 6, iy + 1.5), (ix + 1.5, iy + ih - 6), (ix + iw - 6, iy + ih - 6)):
+        ax.add_patch(Rectangle((mx, my), 4.5, 4.5, fc=INK, ec="none", zorder=9))
+        ax.add_patch(Rectangle((mx + 0.6, my + 0.6), 3.3, 3.3, fc="#000", ec="none", zorder=9.1))
+        for (u, v) in rng.integers(0, 3, (3, 2)):
+            ax.add_patch(Rectangle((mx + 0.6 + u * 1.1, my + 0.6 + v * 1.1), 1.1, 1.1, fc=INK, ec="none", zorder=9.2))
+    ax.add_patch(Circle((ix + 13, iy + 15), 3, fc="none", ec=INK, lw=1.2, alpha=0.6, zorder=9))
+    line(ax, [ix + 13, ix + 21], [iy + 15, iy + 18], color=INK, lw=3, alpha=0.6, z=9)
+    for k, (dx, dy, r) in enumerate(((7, 15, 1.4), (21, 18, 1.2), (29, 12, 1.1))):
+        ax.add_patch(Circle((ix + dx, iy + dy), r, fc=red, ec="none", zorder=10))
+        if k == 0:
+            ax.add_patch(Rectangle((ix + dx - 2.6, iy + dy - 2.6), 5.2, 5.2, fc="none", ec=accent, lw=1.4, zorder=10))
+    for k in range(3):
+        ax.add_patch(Rectangle((ix + 25, iy + 6 + k * 4), 7, 3.6, fc="none", ec=INK, lw=1, alpha=0.6, zorder=9))
+
+    # placement error by set-down method
+    methods = [("CAMERA ONLY", 0.668), ("FIRST LEARNED", 0.263), ("FIXED / SIZE", 0.121), ("PER PICKUP", 0.057)]
+    text(ax, 132, 56, "MEAN PLACEMENT ERROR", size=15)
+    for i, (lab, v) in enumerate(methods):
+        yy = 49 - i * 8.5
+        last = i == len(methods) - 1
+        text(ax, 132, yy + 2.6, lab, size=14, color=accent if last else DIM)
+        wv = 26 * v / 0.668
+        if last:
+            glow(ax, [132, 132 + wv], [yy, yy], accent, lw=5, z=9)
+        else:
+            line(ax, [132, 132 + wv], [yy, yy], color=INK, lw=6, alpha=0.75, z=9)
+        text(ax, 134 + max(wv, 1) + 1, yy, f"{v:.3f}", size=14, color=accent if last else INK)
+
+    frame(ax, 8, "4-DOF ARM · MUJOCO SIMULATION", note="175/175 POSES · MAX 0.813 mm", note_color=accent)
+    save(fig, "robotic-arm")
+
+
+# ----------------------------------------------------------------- 07 fantasy basketball planner
+
+def fantasy():
+    accent = "#ff8a1f"
+    fig, ax = canvas("#4a1212", at=(0.45, 0.5), radius=0.85, strength=0.8)
+
+    # half court in the background, baseline at the bottom (feet -> units)
+    s, cx, by = 2.1, 92, 6
+
+    def P(x, y):
+        return cx + np.asarray(x) * s, by + np.asarray(y) * s
+
+    court = dict(color=INK, lw=1.6, alpha=0.075, z=1)
+    line(ax, *P([-25, -25, 25, 25, -25], [47, 0, 0, 47, 47]), **court)
+    line(ax, *P([-8, -8, 8, 8], [0, 19, 19, 0]), **court)
+    t = np.linspace(0, 2 * np.pi, 200)
+    line(ax, *P(6 * np.cos(t), 19 + 6 * np.sin(t)), **court)
+    t = np.linspace(np.pi, 2 * np.pi, 100)
+    line(ax, *P(6 * np.cos(t), 47 + 6 * np.sin(t)), **court)
+    line(ax, *P([-3, 3], [4, 4]), color=INK, lw=2.4, alpha=0.2, z=1)
+    a0 = np.arccos(22 / 23.75)
+    t = np.linspace(a0, np.pi - a0, 200)
+    arc_x = np.r_[22, 23.75 * np.cos(t), -22]
+    arc_y = np.r_[0, 5.25 + 23.75 * np.sin(t), 0]
+    glow(ax, *P(arc_x, arc_y), accent, lw=1.6, z=1, alpha=0.18)
+    t = np.linspace(0, np.pi, 60)
+    line(ax, *P(4 * np.cos(t), 5.25 + 4 * np.sin(t)), **court)
+    hx, hy = P(0, 5.25)
+    ax.add_patch(Circle((hx, hy), 0.75 * s, fc="none", ec=accent, lw=2, alpha=0.35, zorder=1))
+
+    # one week of games: who plays when, and where the open lineup slots are
+    days = ["M", "T", "W", "T", "F", "S", "S"]
+    roster = [("PG", [1, 0, 1, 0, 1, 0, 1]), ("SG", [1, 0, 1, 0, 1, 1, 0]), ("SF", [1, 1, 0, 0, 1, 0, 1]),
+              ("PF", [1, 0, 1, 0, 1, 0, 1]), ("C", [0, 0, 1, 0, 1, 0, 1])]
+    drop, slots = "PF", 3
+    add = [0, 1, 1, 1, 0, 1, 0]
+    count = np.sum([g for p, g in roster if p != drop], axis=0)
+    open_ = np.maximum(0, slots - count)
+    gx, cw, rh = 26, 8.6, 7.0
+    col_x = [gx + cw * (i + 0.5) for i in range(7)]
+    rows_y = [88 - rh * i for i in range(len(roster))]
+    y_add, y_open = rows_y[-1] - 10.5, rows_y[-1] - 18.5
+
+    text(ax, 14, 103, "WEEK PLAN · 3 LINEUP SLOTS", size=16)
+    for x, d, o in zip(col_x, days, open_):
+        text(ax, x, 96, d, size=18, ha="center", color=INK if o else DIM)
+        if o:
+            ax.add_patch(Rectangle((x - cw / 2 + 0.4, y_open - 3.5), cw - 0.8, 96 - 3 - y_open + 3.5,
+                                   fc=accent, alpha=0.07, ec="none", zorder=2))
+
+    def cell(x, y, fc=None, ec=None, alpha=1.0, z=5):
+        ax.add_patch(FancyBboxPatch((x - 3.1, y - 2.2), 6.2, 4.4, boxstyle="round,pad=0,rounding_size=0.8",
+                                    fc=fc or "none", ec=ec or "none", lw=1.6, alpha=alpha, zorder=z))
+
+    for (pos, games), y in zip(roster, rows_y):
+        dropped = pos == drop
+        text(ax, 14, y, pos, size=18, color=DIM if dropped else INK)
+        for x, gm in zip(col_x, games):
+            if gm:
+                cell(x, y, fc=None if dropped else INK, ec=DIM if dropped else None, alpha=0.85)
+            else:
+                ax.add_patch(Circle((x, y), 0.45, fc=DIM, alpha=0.4, ec="none", zorder=4))
+        if dropped:
+            line(ax, [gx - 1, gx + 7 * cw + 1], [y, y], color=INK, lw=1.4, alpha=0.5, z=6)
+            text(ax, gx + 7 * cw + 3, y, "DROP", size=16, color=DIM)
+    line(ax, [12, gx + 7 * cw + 1], [y_add + 5.2, y_add + 5.2], color=INK, lw=1, alpha=0.25)
+    text(ax, 14, y_add, "ADD", size=18, color=accent)
+    for x, gm, o in zip(col_x, add, open_):
+        if gm and o:
+            ax.add_patch(FancyBboxPatch((x - 4.2, y_add - 3.3), 8.4, 6.6, boxstyle="round,pad=0,rounding_size=1.2",
+                                        fc=accent, alpha=0.18, ec="none", zorder=4))
+            cell(x, y_add, fc=accent)
+        elif gm:
+            cell(x, y_add, ec=accent, alpha=0.8)
+        else:
+            ax.add_patch(Circle((x, y_add), 0.45, fc=DIM, alpha=0.4, ec="none", zorder=4))
+    text(ax, gx + 7 * cw + 3, y_add, "3 OF 4 USABLE", size=16, color=accent)
+    text(ax, 14, y_open, "OPEN", size=16, color=DIM)
+    for x, o in zip(col_x, open_):
+        text(ax, x, y_open, str(o), size=18, ha="center", color=accent if o else DIM)
+
+    # results
+    rx = 118
+    text(ax, rx, 96, "GAIN OVER HOLDING", size=16)
+    text(ax, rx - 1, 85, "+353", size=96, color=accent)
+    text(ax, rx, 74, "POINTS / WEEK, SIMULATED LEAGUES", size=14)
+    k = 46 / 353
+    for (lab, v, hi), yy in zip((("ONE SWAP AT A TIME", 305, False), ("WEEKLY PLAN", 353, True)), (63, 54)):
+        text(ax, rx, yy + 3, lab, size=14, color=accent if hi else DIM)
+        if hi:
+            glow(ax, [rx, rx + v * k], [yy, yy], accent, lw=5, z=8)
+        else:
+            line(ax, [rx, rx + v * k], [yy, yy], color=INK, lw=6, alpha=0.75, z=8)
+        text(ax, rx + v * k + 2, yy, f"+{v}", size=15, color=accent if hi else INK)
+    text(ax, rx, 45, "+48 / WEEK · 95% CI 36–59", size=15, color=INK)
+    line(ax, [rx, 170], [39.5, 39.5], color=INK, lw=1, alpha=0.2)
+    text(ax, rx, 34, "POINTS ERROR   11.50 vs 12.03", size=14, color=INK)
+    text(ax, rx, 28.5, "PLAY LOG LOSS  0.252 vs 0.483", size=14, color=INK)
+    text(ax, rx, 23, "26,063 HELD-OUT PLAYER-GAMES", size=13)
+
+    frame(ax, 7, "FANTASY STREAMING · WEEKLY PLANNER")
+    save(fig, "nba-streaming")
+
+
 COVERS = {
     "suspension": suspension,
     "wrench": wrench,
@@ -891,6 +1143,8 @@ COVERS = {
     "grinder": grinder,
     "lifting": lifting,
     "separator": separator,
+    "robot": robot_arm,
+    "fantasy": fantasy,
 }
 
 if __name__ == "__main__":

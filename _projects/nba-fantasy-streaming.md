@@ -4,7 +4,7 @@ title: NBA Fantasy Streaming Assistant
 description: A local app that forecasts player availability and fantasy points, then plans a week of pickups around lineup slots, schedules, and add limits.
 technologies: Python, Streamlit, FastAPI, SQLite, scikit-learn, PyTorch, SciPy
 image: /assets/images/nba-streamer-cover.jpg
-cover: /assets/images/nba-streamer-cover.jpg
+cover: /assets/images/covers/nba-streaming.jpg
 imagealt: Demo screen showing a recommended add and drop for a simulated ESPN fantasy league
 ---
 

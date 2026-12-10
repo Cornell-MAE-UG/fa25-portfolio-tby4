@@ -4,7 +4,7 @@ title: 4-DOF Robotic Arm and MuJoCo Simulation
 description: I printed and assembled a servo arm, then used MuJoCo to test camera-guided sorting, investigate link interference, and measure placement error.
 technologies: Fusion 360, 3D Printing, Python, MuJoCo, NumPy
 image: /assets/images/robotic-arm-sort.jpg
-cover: /assets/images/robotic-arm-sort.jpg
+cover: /assets/images/covers/robotic-arm.jpg
 imagealt: MuJoCo rendering of the servo arm carrying a red sphere toward a sorting tray
 ---
 
