@@ -23,15 +23,17 @@ The core kinematic chain was fixed: crank handle → horizontal shaft → miter 
 ![Sketch detailing the inner burr and bean entry](/assets/images/Sketch-Grinder-Inner.jpeg)
 
 **2. Search, then redesign around what's available.**
-I searched McMaster-Carr for every component in the chain and only accepted parts with downloadable CAD. This is a different workflow than pure top-down design — a few iterations were driven by "the miter gear I want doesn't come in a 6mm bore, so the shaft diameter changes," rather than the other way around. The sketch and shaft dimensions were adjusted several times as the component search progressed.
+The miter gears I selected were unavailable with the original 6 mm bore. I resized both shafts to 8 mm and selected a crank with a matching bore. The two 20-tooth gears turn the drive through 90° at a nominal 1:1 speed ratio. Their mounting geometry sets the shaft positions in the frame, keeping the crank at the side while beans feed vertically through the burrs into the drawer.
 
 **3. Model the custom parts and verify motion in CAD.**
 Three parts couldn't be sourced off-the-shelf and were modeled from scratch: the horizontal drive shaft, the vertical drive shaft (with a hex end machined for the burr and a threaded top for a retaining nut), and the base/frame. Everything else — the crank handle and the miter gear pair — is a real McMaster part number.
 
 The conical burr set is the one exception to "buy or fabricate": it's a highly specialized geometry that isn't available from McMaster or campus manufacturing resources, so I used a reverse-engineered CAD file of the burr set (sourced from GrabCAD) rather than modeling it myself. Everything else in the assembly is either a cataloged part or my own design.
 
-**4. Assemble and check for a working mechanism.**
-The final assembly uses rigid joints only at true fastened interfaces (bolted/threaded connections) and revolute joints at the shafts, so turning the crank drives the miter gears, which drive the vertical shaft and inner burr — the full assembly moves as a real grinder would, with no interference between parts and nothing held up only by the CAD software's imagination.
+**4. Check motion and fit.**
+I used revolute joints for the shafts, coupled the gear motion, and ran an interference check in Fusion 360. The model showed that crank rotation turned the inner burr with no unintended overlap in the checked positions. The burr-drive hex measures about 6.50 mm across the flats and 7.51 mm across the corners, so the profile fits within the 8 mm shaft stock.
+
+The project ended at CAD verification. Before fabrication, I would specify the crank attachment and shaft retention, then test gear alignment, backlash, and binding under load.
 
 ## Component List
 

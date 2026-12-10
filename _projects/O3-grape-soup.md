@@ -1,17 +1,22 @@
 ---
 layout: project
-title: MAE2250 Project
+title: Spotted Lanternfly Separation System
+description: A four-person team built a flotation and skimming prototype that recovered 20 of 24 lanternfly stand-ins in bench tests with zero observed grape loss.
+technologies: Fusion 360, 3D Printing, Bench Testing
 image: /assets/images/slf-cad-model.png
 cover: /assets/images/covers/lanternfly-separator.jpg
 permalink: /projects/slf-separation/
 ---
 
-# Spotted Lanternfly Separation System
-
 **Team:** Grape Soup  
 **Client:** Cornell CALS Extension / E&J Gallo Winery / National Grape  
 
 A density-based mechanical separation system designed to remove Spotted Lanternflies from harvested grapes before downstream juice or wine processing.
+
+## My contribution
+
+I measured the off-the-shelf tank, modeled the tank, crank, and shaft bracket in Fusion 360, and integrated the full CAD assembly. The tank rim located the shaft, which set how deeply the paddles swept the water. In the early wood prototype, taped mounts flexed enough to let the shaft shift. The team moved to stiffer rim-mounted brackets to improve alignment. I helped run the clearance and separation tests and demonstrate the working prototype at the design expo.
+
 
 ## Milestones
 
@@ -236,14 +241,14 @@ This version allowed rapid testing of:
 
 ### Separation Efficiency
 - Target: ≥80% removal  
-- Achieved: ~83%
+- Observed: 20 of 24 marker caps recovered across four runs (83%)
 
 ### Grape Loss
 - Target: <2%  
-- Achieved: 0%
+- Observed: no grapes in the collected fraction
 
 ### Processing Time
-- Higher speeds significantly reduced separation time  
+- The one faster run took 20 s. The three slower runs averaged 50 s.
 
 ### Reliability
 - Multiple trials completed without mechanical failure  
@@ -308,32 +313,26 @@ This approach leverages fundamental density differences to achieve selective sep
   <figcaption><b>Figure 5:</b> Experimental results showing SLF removal efficiency across different rotational speeds.</figcaption>
 </figure>
 
-Prototype testing validated the effectiveness of the separation system under different operating conditions.
+The team tested grapes and six marker caps per run in a water-filled tank. The caps were stand-ins for floating insects.
 
 ### Key Results
 
-- **Removal Efficiency:** ~83% across both low and high speeds  
-- **Grape Loss:** 0% observed  
-- **Processing Time:** Reduced significantly at higher RPM  
-- **Repeatability:** Consistent performance across multiple trials  
+| Crank setting | Trials | Elapsed time | Caps recovered |
+|---|---:|---:|---:|
+| Low | 3 | 50 s mean | 15/18 |
+| High | 1 | 20 s | 5/6 |
+| All trials | 4 | | **20/24 (83%)** |
 
 ### Interpretation
 
-- Increasing rotational speed improves processing time **without reducing efficiency**  
-- Paddle mechanism successfully interacts only with the surface layer  
-- No grapes were unintentionally removed during testing  
-
-These results meet the target performance criteria of ≥80% removal efficiency and <2% grape loss.
+The pooled recovery exceeded the 80% target, and we observed zero grapes in the collected fraction. The single faster run suggests a timing benefit worth retesting. A longer trial with harvested material would help quantify throughput, grape loss by mass, and how debris or crushed fruit affects the paddle.
 
 ---
 
 ## Performance Observations
 
-- At higher speeds, **water agitation increases**, introducing potential instability  
-- Minor jamming occurred due to rigid marker caps (not representative of real SLFs)  
-- Real SLFs are expected to deform, reducing interference risk  
-
-The system maintained stable operation across repeated trials without failure.
+- Faster cranking increased water agitation.
+- Rigid marker caps occasionally jammed. Tests with harvested material would show whether insects or debris cause similar interference.
 
 ---
 
@@ -356,16 +355,7 @@ Each iteration refined the system’s mechanical performance and reliability.
 
 ## Conclusion
 
-The prototype demonstrates that **buoyancy-based separation combined with a simple mechanical paddle system is an effective solution** for SLF removal.
-
-Key achievements:
-
-- High removal efficiency (~83%)  
-- Zero grape loss  
-- Reliable mechanical operation  
-- Low system complexity  
-
-This validates the core concept and supports further development toward real-world implementation.
+The bench prototype demonstrated that a hand-cranked paddle could skim floating stand-ins while grapes stayed below the surface. The materials tally was **$115.09**, including a lid purchased during development.
 
 ---
 
@@ -398,4 +388,4 @@ To advance the design:
 
 ## Final Takeaway
 
-This project delivers a **low-cost, scalable mechanical solution** to a real agricultural problem. By leveraging simple physical principles, the system achieves strong performance while remaining practical for integration into existing vineyard operations.
+The results support further testing of the flotation and skimming concept with actual harvested grapes, insects, and debris at a measured flow rate.

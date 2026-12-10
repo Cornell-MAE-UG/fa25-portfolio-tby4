@@ -33,7 +33,7 @@ title: Tyler Yao
       <div class="about-body">
         <span class="mono">About</span>
         <p class="about-lead">Hi, I'm Tyler Yao, a junior studying Mechanical Engineering at Cornell University. I'm passionate about hands-on design and building things that actually work — from CAD models to functional prototypes.</p>
-        <p class="about-more">This past summer, I interned at Hanford Tank Waste Operations &amp; Closure (H2C), where I worked on data automation and inspection support for robotic tank inspection systems. I've also worked on a client-sponsored project designing a mechanical separation system for agricultural use, and I'm currently building a 4-DOF robotic arm as a personal project to sharpen my mechatronics and CAD skills.</p>
+    <p class="about-more">At Hanford Tank Waste Operations &amp; Closure (H2C), I worked on data automation and inspection support for robotic tank inspection systems. My projects include a client-sponsored prototype for grape processing, a 3D-printed servo arm with a camera-guided MuJoCo simulation, and a local app that uses forecasts to plan fantasy basketball lineups.</p>
         <a class="arrow-link" href="{{ "/projects/" | relative_url }}">See my projects <span class="arr">→</span></a>
       </div>
     </div>
@@ -60,11 +60,11 @@ title: Tyler Yao
     </div>
     <div class="row">
       <div class="row-label">Mechatronics</div>
-      <p class="row-text">Arduino Mega, PCA9685 servo drivers and power system debugging, on a 4-DOF robotic arm I'm building.</p>
+      <p class="row-text">Servo integration and a planned Arduino Mega and PCA9685 controller for my 4-DOF arm, along with MuJoCo simulation for camera-guided pick-and-place.</p>
     </div>
     <div class="row">
       <div class="row-label">Data &amp; Automation</div>
-      <p class="row-text">Excel and VBA macros that turn raw inspection data into formatted tables and flagged charts.</p>
+      <p class="row-text">Excel and VBA for inspection reporting. Python and SQLite for data pipelines, forecasting, and constrained planning.</p>
     </div>
   </div>
 </section>
@@ -83,7 +83,7 @@ title: Tyler Yao
     <div class="row">
       <span class="mono row-when">Summer 2026</span>
       <div class="row-label">4-DOF Robotic Arm</div>
-      <p class="row-text">Personal project, in progress</p>
+      <p class="row-text">Personal project with assembled hardware and a qualified MuJoCo simulation</p>
     </div>
     <div class="row">
       <span class="mono row-when">Fall 2025</span>

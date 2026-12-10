@@ -91,7 +91,7 @@ The baseline fails both the deflection requirement and the crack growth requirem
 **1. How do the FEM and hand calculated maximum normal stresses compare?**
 In the handle they agree almost exactly. At 1.67 in from the drive, the FEM gives 31,854 psi and beam theory gives 31,850 psi. Extrapolating to the drive center gives the hand calculation's 35.56 ksi. The FEM *maximum*, 133.8 ksi, is 3.8 times larger, but it is not in the handle. It sits on the square drive, right where the fixed support ends. Two things beam theory leaves out cause it:
 - The drive carries the whole 600 in-lbf as torsion. For a 0.375 in square, that alone is about T / (0.208a³) ≈ 55 ksi of shear, which is also a 55 ksi principal stress.
-- The fixed support makes the upper drive faces perfectly rigid, and the baseline has a sharp corner where the drive meets the bar. Both create a stress singularity, so the peak keeps rising as the mesh is refined. It is a modeling artifact, not a stress the part would really see.
+- The fixed support makes the upper drive faces perfectly rigid, and the baseline has a sharp corner where the drive meets the bar. Both can make the peak mesh-sensitive. A contact model and mesh convergence study would help distinguish the effect of the boundary condition from stresses in the part.
 
 **2. How do the FEM and hand calculated displacements compare?**
 The FEM deflection, 0.461 in, is about 10% larger than the hand calculation's 0.421 in. The hand calculation assumes the bar is perfectly fixed at the drive center. In the model only the upper 0.4 in of the drive is clamped, so the free 0.1 in of the drive twists under the 600 in-lbf torque, and the joint between the drive and the bar deforms locally. Together they rotate the bar about 0.0025 rad at its root, which adds about 0.04 in at 16 in. Shear deformation is negligible for a bar this slender (L/h ≈ 36).
@@ -104,7 +104,7 @@ The FEM deflection, 0.461 in, is about 10% larger than the hand calculation's 0.
 
 The safety factors set the allowable handle stress for each material: σ ≤ S<sub>y</sub>/2, σ ≤ S<sub>f</sub>/1.5, and σ ≤ K<sub>IC</sub>/0.794 (the crack criterion with a = 0.04 in). The baseline's M42 fails the crack criterion because it is very strong but brittle (K<sub>IC</sub> = 15 ksi√in). I looked in Granta EduPack for a tough, corrosion resistant steel with high fatigue strength. That led to **PH 13-8Mo stainless steel in the H1000 condition**. For it, fatigue governs: σ ≤ 107/1.5 = 71 ksi.
 
-I then swept the handle width and thickness at L = 18 in. The blue region of the map below is every size that meets all three safety factors and the 1 in deflection.
+I checked the MATLAB model against the course baseline within a 1% tolerance, then swept **10,201 width and thickness combinations** at L = 18 in. The blue region shows the **1,187 grid points** that met the three safety-factor targets and the 1 in minimum deflection. The selected 0.50 in thickness falls between grid rows, so I calculated its results separately.
 
 <figure>
   <img src="{{ '/assets/images/wrench-design_map.png' | relative_url }}" alt="Feasibility map of handle width h versus thickness b, showing the sizes that meet every requirement" style="width:75%;">
@@ -187,7 +187,7 @@ The model uses PH 13-8Mo elastic properties (E = 29 × 10⁶ psi, ν = 0.285), a
 
 **Deflection.** The FEM gives 6% less deflection than the hand calculation. The hand calculation treats the whole 18 in as the thin 0.34 × 0.50 in section. In the CAD model, the first 0.85 in is the much stiffer head and blend, right where the bending moment is largest. That stiffening outweighs the extra twist of the unclamped part of the drive, which made the baseline FEM deflect more than its hand calculation. The design still beats the 1 in requirement by 28%, and it is 2.8 times as sensitive as the baseline (0.461 in at 600 in-lbf).
 
-**Stress.** In the handle, the FEM matches beam theory to within 2%, and the hand calculation is slightly conservative. The 75.9 ksi maximum is a single point on the edge of the fixed support, where the model holds the drive perfectly rigid. Like the baseline's 133.8 ksi, it is a singularity that grows with mesh refinement: 0.05 in below that edge the drive is only at 35–38 ksi. The real highest stress is the 61.2 ksi in the handle, and there all three safety factors pass. If the clamp edge value were real, the fatigue safety factor would be 1.41, just under 1.5. The next step would be to model the socket as contact instead of a rigid clamp and run a mesh convergence study. Adding a small chamfer at the top of the drive, as real sockets have, would also help.
+**Stress.** The handle peak is 61.2 ksi in Ansys and 62.3 ksi by beam theory, a difference of about 2%. The modeled handle met all three targets. The 75.9 ksi hotspot sits at the edge of the idealized fixed support, with a fatigue screening factor of **1.41 against a 1.50 target**. Drive stresses 0.05 in below that edge were 35–38 ksi. The sharp change makes that peak sensitive to the boundary condition. I would model the socket contact and run a mesh convergence study before drawing a fatigue conclusion for the drive.
 
 ### Weight, cost and sustainability
 
