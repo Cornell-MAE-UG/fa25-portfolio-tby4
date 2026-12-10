@@ -1033,33 +1033,65 @@ def robot_arm():
 
 # ----------------------------------------------------------------- 07 fantasy basketball planner
 
+def bball(ax, x, y, r, fc, seam="#1a0c04", lw=1.2, alpha=1.0, z=6):
+    """Front view of a basketball: horizontal, vertical and two curved side seams."""
+    ax.add_patch(Circle((x, y), r, fc=fc, ec=seam, lw=lw, alpha=alpha, zorder=z))
+    line(ax, [x - r, x + r], [y, y], color=seam, lw=lw, alpha=alpha, z=z + 0.1)
+    line(ax, [x, x], [y - r, y + r], color=seam, lw=lw, alpha=alpha, z=z + 0.1)
+    for s in (-1, 1):
+        th = (np.pi if s > 0 else 0.0) + np.linspace(-1.4, 1.4, 120)
+        px = x + s * 1.2 * r + 0.95 * r * np.cos(th)
+        py = y + 0.95 * r * np.sin(th)
+        m = (px - x) ** 2 + (py - y) ** 2 <= r ** 2
+        line(ax, px[m], py[m], color=seam, lw=lw, alpha=alpha, z=z + 0.1)
+
+
 def fantasy():
     accent = "#ff8a1f"
-    fig, ax = canvas("#4a1212", at=(0.45, 0.5), radius=0.85, strength=0.8)
+    leather = "#e8731c"
+    fig, ax = canvas("#4a2208", at=(0.66, 0.5), radius=0.85, strength=0.85)
 
-    # half court in the background, baseline at the bottom (feet -> units)
-    s, cx, by = 2.1, 92, 6
+    # hoop, front view: backboard, shooter's square, rim and net
+    hx, rim_y, rw, rh = 150.0, 75.5, 7.0, 1.7
+    ax.add_patch(FancyBboxPatch((134, 73.5), 32, 21, boxstyle="round,pad=0,rounding_size=1",
+                                fc=(1, 1, 1, 0.04), ec=INK, lw=2, zorder=2))
+    ax.add_patch(Rectangle((144, 77), 12, 8.5, fc="none", ec=INK, lw=1.6, zorder=2.1))
+    ax.add_patch(Rectangle((148.2, rim_y), 3.6, 1.6, fc=DARK, ec=INK, lw=1.2, zorder=2.2))
+    th = np.linspace(0, np.pi, 60)
+    line(ax, hx + rw * np.cos(th), rim_y + rh * np.sin(th), color=accent, lw=2.4, alpha=0.7, z=3)
+    levels = [(rim_y, rw), (rim_y - 5.2, 5.6), (rim_y - 10.4, 4.4)]
+    pts = []
+    for j, (yy, hw) in enumerate(levels):
+        xs = hx + hw * np.linspace(-1, 1, 7)
+        ys = np.full(7, yy) - (rh * np.sqrt(np.clip(1 - ((xs - hx) / rw) ** 2, 0, 1)) if j == 0 else 0)
+        pts.append(np.c_[xs, ys])
+    for a, b in zip(pts[:-1], pts[1:]):
+        for i in range(7):
+            for k in (i - 1, i + 1):
+                if 0 <= k < 7:
+                    line(ax, [a[i, 0], b[k, 0]], [a[i, 1], b[k, 1]], color=INK, lw=1.2, alpha=0.6, z=4)
+        line(ax, [a[0, 0], b[0, 0]], [a[0, 1], b[0, 1]], color=INK, lw=1.2, alpha=0.6, z=4)
+        line(ax, [a[-1, 0], b[-1, 0]], [a[-1, 1], b[-1, 1]], color=INK, lw=1.2, alpha=0.6, z=4)
+    th = np.linspace(np.pi, 2 * np.pi, 60)
+    glow(ax, hx + rw * np.cos(th), rim_y + rh * np.sin(th), accent, lw=2.8, z=5)
 
-    def P(x, y):
-        return cx + np.asarray(x) * s, by + np.asarray(y) * s
+    # the shot: a pickup arcing into the hoop
+    P0, P1, P2 = np.array([106.0, 56.0]), np.array([126.0, 112.0]), np.array([150.0, 79.0])
 
-    court = dict(color=INK, lw=1.6, alpha=0.075, z=1)
-    line(ax, *P([-25, -25, 25, 25, -25], [47, 0, 0, 47, 47]), **court)
-    line(ax, *P([-8, -8, 8, 8], [0, 19, 19, 0]), **court)
-    t = np.linspace(0, 2 * np.pi, 200)
-    line(ax, *P(6 * np.cos(t), 19 + 6 * np.sin(t)), **court)
-    t = np.linspace(np.pi, 2 * np.pi, 100)
-    line(ax, *P(6 * np.cos(t), 47 + 6 * np.sin(t)), **court)
-    line(ax, *P([-3, 3], [4, 4]), color=INK, lw=2.4, alpha=0.2, z=1)
-    a0 = np.arccos(22 / 23.75)
-    t = np.linspace(a0, np.pi - a0, 200)
-    arc_x = np.r_[22, 23.75 * np.cos(t), -22]
-    arc_y = np.r_[0, 5.25 + 23.75 * np.sin(t), 0]
-    glow(ax, *P(arc_x, arc_y), accent, lw=1.6, z=1, alpha=0.18)
-    t = np.linspace(0, np.pi, 60)
-    line(ax, *P(4 * np.cos(t), 5.25 + 4 * np.sin(t)), **court)
-    hx, hy = P(0, 5.25)
-    ax.add_patch(Circle((hx, hy), 0.75 * s, fc="none", ec=accent, lw=2, alpha=0.35, zorder=1))
+    def shot(t):
+        t = np.atleast_1d(t)[:, None]
+        return (1 - t) ** 2 * P0 + 2 * t * (1 - t) * P1 + t ** 2 * P2
+
+    tr = shot(np.linspace(0, 1, 120))
+    glow(ax, tr[:, 0], tr[:, 1], accent, lw=1.6, z=1.5, alpha=0.75, ls=(0, (2, 2.4)))
+    R = 7.5
+    for t, a in ((0.12, 0.08), (0.25, 0.16)):
+        (gx_, gy_), = shot(t)
+        bball(ax, gx_, gy_, R, fc=leather, seam="#1a0c04", lw=2, alpha=a, z=6)
+    (bx, by), = shot(0.42)
+    bball(ax, bx, by, R, fc=leather, seam="#1a0c04", lw=2.6, z=7)
+    ax.add_patch(Ellipse((bx - R * 0.38, by + R * 0.42), R * 0.7, R * 0.32, angle=35,
+                         fc="white", alpha=0.14, ec="none", zorder=7.5))
 
     # one week of games: who plays when, and where the open lineup slots are
     days = ["M", "T", "W", "T", "F", "S", "S"]
@@ -1069,10 +1101,11 @@ def fantasy():
     add = [0, 1, 1, 1, 0, 1, 0]
     count = np.sum([g for p, g in roster if p != drop], axis=0)
     open_ = np.maximum(0, slots - count)
-    gx, cw, rh = 26, 8.6, 7.0
+    gx, cw, rh_ = 26, 8.6, 7.0
     col_x = [gx + cw * (i + 0.5) for i in range(7)]
-    rows_y = [88 - rh * i for i in range(len(roster))]
+    rows_y = [88 - rh_ * i for i in range(len(roster))]
     y_add, y_open = rows_y[-1] - 10.5, rows_y[-1] - 18.5
+    r = 2.6
 
     text(ax, 14, 103, "WEEK PLAN · 3 LINEUP SLOTS", size=16)
     for x, d, o in zip(col_x, days, open_):
@@ -1080,31 +1113,27 @@ def fantasy():
         if o:
             ax.add_patch(Rectangle((x - cw / 2 + 0.4, y_open - 3.5), cw - 0.8, 96 - 3 - y_open + 3.5,
                                    fc=accent, alpha=0.07, ec="none", zorder=2))
-
-    def cell(x, y, fc=None, ec=None, alpha=1.0, z=5):
-        ax.add_patch(FancyBboxPatch((x - 3.1, y - 2.2), 6.2, 4.4, boxstyle="round,pad=0,rounding_size=0.8",
-                                    fc=fc or "none", ec=ec or "none", lw=1.6, alpha=alpha, zorder=z))
-
     for (pos, games), y in zip(roster, rows_y):
         dropped = pos == drop
         text(ax, 14, y, pos, size=18, color=DIM if dropped else INK)
         for x, gm in zip(col_x, games):
-            if gm:
-                cell(x, y, fc=None if dropped else INK, ec=DIM if dropped else None, alpha=0.85)
+            if gm and dropped:
+                bball(ax, x, y, r, fc="none", seam=DIM, lw=1.2, alpha=0.8, z=5)
+            elif gm:
+                bball(ax, x, y, r, fc="#9a5222", seam="#1a0c04", lw=1.2, z=5)
             else:
                 ax.add_patch(Circle((x, y), 0.45, fc=DIM, alpha=0.4, ec="none", zorder=4))
         if dropped:
-            line(ax, [gx - 1, gx + 7 * cw + 1], [y, y], color=INK, lw=1.4, alpha=0.5, z=6)
+            line(ax, [gx - 1, gx + 7 * cw + 1], [y, y], color=INK, lw=1.4, alpha=0.55, z=6)
             text(ax, gx + 7 * cw + 3, y, "DROP", size=16, color=DIM)
     line(ax, [12, gx + 7 * cw + 1], [y_add + 5.2, y_add + 5.2], color=INK, lw=1, alpha=0.25)
     text(ax, 14, y_add, "ADD", size=18, color=accent)
     for x, gm, o in zip(col_x, add, open_):
         if gm and o:
-            ax.add_patch(FancyBboxPatch((x - 4.2, y_add - 3.3), 8.4, 6.6, boxstyle="round,pad=0,rounding_size=1.2",
-                                        fc=accent, alpha=0.18, ec="none", zorder=4))
-            cell(x, y_add, fc=accent)
+            ax.add_patch(Circle((x, y_add), r * 1.75, fc=accent, alpha=0.16, ec="none", zorder=4))
+            bball(ax, x, y_add, r, fc=accent, seam="#1a0c04", lw=1.2, z=5)
         elif gm:
-            cell(x, y_add, ec=accent, alpha=0.8)
+            bball(ax, x, y_add, r, fc="none", seam=accent, lw=1.2, alpha=0.8, z=5)
         else:
             ax.add_patch(Circle((x, y_add), 0.45, fc=DIM, alpha=0.4, ec="none", zorder=4))
     text(ax, gx + 7 * cw + 3, y_add, "3 OF 4 USABLE", size=16, color=accent)
@@ -1112,26 +1141,28 @@ def fantasy():
     for x, o in zip(col_x, open_):
         text(ax, x, y_open, str(o), size=18, ha="center", color=accent if o else DIM)
 
-    # results
-    rx = 118
-    text(ax, rx, 96, "GAIN OVER HOLDING", size=16)
-    text(ax, rx - 1, 85, "+353", size=96, color=accent)
-    text(ax, rx, 74, "POINTS / WEEK, SIMULATED LEAGUES", size=14)
-    k = 46 / 353
-    for (lab, v, hi), yy in zip((("ONE SWAP AT A TIME", 305, False), ("WEEKLY PLAN", 353, True)), (63, 54)):
+    # forecast accuracy, bottom left
+    line(ax, [12, gx + 7 * cw + 1], [35, 35], color=INK, lw=1, alpha=0.25)
+    text(ax, 14, 30, "FORECAST · 26,063 HELD-OUT PLAYER-GAMES", size=13)
+    text(ax, 14, 24.5, "POINTS ERROR    11.50 vs 12.03", size=14, color=INK)
+    text(ax, 14, 19, "PLAY LOG LOSS   0.252 vs 0.483", size=14, color=INK)
+
+    # results, under the hoop
+    rx = 112
+    text(ax, rx, 58, "GAIN OVER HOLDING", size=16)
+    text(ax, rx - 1, 48, "+353", size=96, color=accent)
+    text(ax, rx, 38.5, "PTS / WEEK · SIMULATED 10-TEAM LEAGUES", size=14)
+    k = 44 / 353
+    for (lab, v, hi), yy in zip((("ONE SWAP AT A TIME", 305, False), ("WEEKLY PLAN", 353, True)), (28, 20)):
         text(ax, rx, yy + 3, lab, size=14, color=accent if hi else DIM)
         if hi:
             glow(ax, [rx, rx + v * k], [yy, yy], accent, lw=5, z=8)
         else:
             line(ax, [rx, rx + v * k], [yy, yy], color=INK, lw=6, alpha=0.75, z=8)
         text(ax, rx + v * k + 2, yy, f"+{v}", size=15, color=accent if hi else INK)
-    text(ax, rx, 45, "+48 / WEEK · 95% CI 36–59", size=15, color=INK)
-    line(ax, [rx, 170], [39.5, 39.5], color=INK, lw=1, alpha=0.2)
-    text(ax, rx, 34, "POINTS ERROR   11.50 vs 12.03", size=14, color=INK)
-    text(ax, rx, 28.5, "PLAY LOG LOSS  0.252 vs 0.483", size=14, color=INK)
-    text(ax, rx, 23, "26,063 HELD-OUT PLAYER-GAMES", size=13)
 
-    frame(ax, 7, "FANTASY STREAMING · WEEKLY PLANNER")
+    frame(ax, 7, "NBA FANTASY · WEEKLY STREAMING PLAN", note="+48 PTS/WK OVER ONE-SWAP · 95% CI 36–59",
+          note_color=accent)
     save(fig, "nba-streaming")
 
 
