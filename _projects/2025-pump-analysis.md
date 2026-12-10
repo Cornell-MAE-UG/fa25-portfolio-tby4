@@ -4,6 +4,7 @@ title: Water Pump Analysis
 description: This portfolio analyzes a submersible centrifugal water pump used to circulate water in small systems such as aquariums and tabletop fountains. 
 technologies: VIVOSUN Submersible Pump
 image: /assets/images/aquaPump.png
+cover: /assets/images/covers/water-pump.jpg
 ---
 
 

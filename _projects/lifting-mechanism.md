@@ -4,6 +4,7 @@ title: Acuator Lifting Mechanism
 description: Designing a frame to lift the maximum possible weight using a linear actuator.
 technologies: Tolomatic IMA
 image: /assets/images/acuator.jpg
+cover: /assets/images/covers/lifting-mechanism.jpg
 
 ---
 

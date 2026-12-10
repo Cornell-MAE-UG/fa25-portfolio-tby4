@@ -4,6 +4,7 @@ title: "Fluid-Mechanical Dissection: Wind-Powered Strandbeest"
 description: Taking apart a toy model of Theo Jansen's wind-powered Rhinoceros Strandbeest to explain how it turns wind into walking.
 technologies: Coming soon
 image: /assets/images/fluid-dissection-placeholder.svg
+cover: /assets/images/covers/strandbeest.jpg
 ---
 
 *This project is in progress. Content will be added as the dissection is completed.*

@@ -4,6 +4,7 @@ title: "Active Suspension for a Toyota Prius"
 description: A quarter-car model of a Prius suspension. I analyzed the stock (passive) suspension with transfer functions and Bode plots to find which bumps and driving speeds feel the worst, which set the target for our team's active controller.
 technologies: MATLAB, Transfer Functions, Bode Plots, PID Control
 image: /assets/images/suspension-quarter-car.jpg
+cover: /assets/images/covers/active-suspension.jpg
 ---
 
 ## Overview

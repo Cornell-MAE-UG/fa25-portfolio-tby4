@@ -4,6 +4,7 @@ title: "Torque Wrench Design"
 description: A 3/8 in drive, horizontally indicating torque wrench rated for 600 in-lbf. I sized it with hand calculations in MATLAB, picked the material in Granta, modeled it in Fusion and checked it with finite element analysis in Ansys.
 technologies: MATLAB, Granta EduPack, Autodesk Fusion, Ansys Mechanical
 image: /assets/images/wrench-cad.png
+cover: /assets/images/covers/torque-wrench.jpg
 imagealt: Shaded CAD model of a long, thin torque wrench with a square drive on a round head at one end and a wider flat grip at the other
 ---
 

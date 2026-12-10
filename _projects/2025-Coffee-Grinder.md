@@ -4,6 +4,7 @@ title: Coffee Grinder
 description: A hand-crank coffee grinder redesigned around off-the-shelf components, modeled and motion-verified in Fusion 360.
 technologies: Fusion 360, McMaster-Carr Component Sourcing
 image: /assets/images/Coffee-Grinder.png
+cover: /assets/images/covers/coffee-grinder.jpg
 ---
 
 ## Overview

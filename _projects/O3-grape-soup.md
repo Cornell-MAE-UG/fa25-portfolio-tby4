@@ -2,6 +2,7 @@
 layout: project
 title: MAE2250 Project
 image: /assets/images/slf-cad-model.png
+cover: /assets/images/covers/lanternfly-separator.jpg
 permalink: /projects/slf-separation/
 ---
 
